@@ -1148,7 +1148,7 @@ function act(a,v){var u=S.me?user(S.me):null;
    if(!e){SB.busyA=0;return toast('Account not found. Please register first')}
    return aF('token?grant_type=password',{email:e,password:pw}).then(function(r){
     if(!r.ok||!r.j.access_token){SB.busyA=0;return toast(/confirm/i.test(JSON.stringify(r.j))?'Please confirm your email first':'Wrong password or account')}
-    sbSet(r.j);return enter()})}).catch(function(){SB.busyA=0;toast('Network error. Try again')});return}
+    sbSet(r.j);return enter()})}).catch(function(e){SB.busyA=0;toast('Network error ('+String((e&&e.message)||e).slice(0,45)+'). Try again')});return}
  if(a=='register'){if(!SB.on)return toast('Server not connected');
   var un=($('#rgun').value||'').trim(),em=($('#rgem').value||'').trim().toLowerCase(),mo=($('#rgmo').value||'').replace(/[\s\-]/g,'').replace(/^(\+91|91|0)(?=\d{10}$)/,''),pw=$('#rgpw').value||'';
   if(!/^[A-Za-z0-9._]{3,20}$/.test(un))return toast('Username: 3-20 letters, numbers, . or _ (no spaces)');
@@ -1161,7 +1161,7 @@ function act(a,v){var u=S.me?user(S.me):null;
    return aF('signup',{email:em,password:pw,data:{username:un,mobile:mo}}).then(function(r){
     if(r.j&&r.j.access_token){sbSet(r.j);return enter().then(function(){toast('Registration successful. Welcome!')})}
     SB.busyA=0;if(r.ok){S.scr='login';render();return toast('Registered. Please confirm your email, then login')}
-    var m=JSON.stringify(r.j||{});toast(/already/i.test(m)?'This email is already registered. Please login':/password/i.test(m)?'Password is too weak':'Registration failed. Try again')})}).catch(function(){SB.busyA=0;toast('Network error. Try again')});return}
+    var m=JSON.stringify(r.j||{});toast(/already/i.test(m)?'This email is already registered. Please login':/password/i.test(m)?'Password is too weak':'Registration failed. Try again')})}).catch(function(e){SB.busyA=0;toast('Network error ('+String((e&&e.message)||e).slice(0,45)+'). Try again')});return}
  if(a=='logout'){out()}
  if(a=='play'){var g=db.games.find(function(q){return q.id==v});var cd=(u.cd||{})[g.id];if(cd&&Date.now()-cd<30000)return toast('Wait '+Math.ceil((30000-(Date.now()-cd))/1000)+'s to play again');
   if(!gCan(u,g))return;gLive(u,g);S.G={g:g,taps:0,left:10};drawGame();S.G.iv=setInterval(function(){S.G.left--;if(S.G.left<=0)endGame(S.G.taps>=10);else drawGame()},1000)}
